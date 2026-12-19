@@ -26,7 +26,7 @@ class AssessmentCreate(Schema):
     topic_id: ID
     mode: Mode
     difficulty: Difficulty
-    question_count: int = Field(ge=1, le=5)
+    question_count: int = Field(ge=1, le=8)
     material_id: ID | None = None
     recommendation_id: ID | None = None
 
@@ -51,6 +51,7 @@ class AssessmentSession(Schema):
     total_questions: int
     answered_count: int
     current_question: Question | None
+    practice_difficulty: Difficulty | None = None
     created_at: str
 
 class AnswerRequest(Schema):

@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from .bank import generate, PREREQ
 from .metrics import summarize
+from .adaptive import adapt_next, answer_text, detect_patterns, PATTERNS
 from .deployment import validate_hosted
 
 ROOT = Path(__file__).resolve().parents[2] / 'database'
@@ -134,17 +135,20 @@ class Journey:
     def session(self,s):
         items = json.loads(s['items'])
         n = len(self.answers(s))
-        return dict(id=s['id'],topic_id=s['topic'],mode=s['mode'],created_at=s['created'],
-                    status='completed' if s['result'] else 'in_progress',
-                    total_questions=len(items),answered_count=n,
-                    current_question=items[n]['public'] if n<len(items) else None)
+        out = dict(id=s['id'],topic_id=s['topic'],mode=s['mode'],created_at=s['created'],
+                   status='completed' if s['result'] else 'in_progress',
+                   total_questions=len(items),answered_count=n,
+                   current_question=items[n]['public'] if n<len(items) else None)
+        if s['mode']=='practice' and n<len(items) and 'difficulty' in items[n]:
+            out['practice_difficulty'] = items[n]['difficulty']
+        return out
 
     def create(self,b,parent=None):
         require(isinstance(b,dict) and set(b)<=set('topic_id mode difficulty question_count material_id recommendation_id'.split()))
         topic,mode,level,count = (b.get(k) for k in ('topic_id','mode','difficulty','question_count'))
         require(isinstance(topic,str) and topic in self.names,'Unknown topic')
         require(mode in ('diagnostic','practice') and level in ('beginner','intermediate','advanced'))
-        require(type(count)==int and 1<=count<=5,'Choose 1 to 5 questions')
+        require(type(count)==int and 1<=count<=8,'Choose 1 to 8 questions')
         require(b.get('material_id') is None,'Material generation unavailable',501)
         focus = None
         if b.get('recommendation_id') is not None:
@@ -182,6 +186,11 @@ class Journey:
                 require(a in [o['id'] for o in item['public']['options']],'Select an option ID')
             correct = a.strip()==item['key']
             self.db.execute('INSERT INTO answers VALUES(?,?,?,?,?,?)',(s['id'],i,q,a,c,int(correct)))
+            # Adapt only practice, after grading and inside the same transaction.
+            if s['mode'] == 'practice' and adapt_next(s['topic'], items, i, correct, c):
+                self.db.execute('UPDATE sessions SET items=? WHERE id=? AND owner=?',
+                                (json.dumps(items),s['id'],self.owner))
+                s = self.get(s['id'])
         out = dict(recorded=True,session=self.session(s))
         if s['mode']=='practice':
             out['feedback'] = dict(correct=correct,expected_answer=item['expected'],explanation=item['why'])
@@ -200,7 +209,7 @@ class Journey:
         for r in rows:
             item = r['item']
             q = item['public']
-            evidence.append(dict(question_id=r['question'],prompt=q['prompt'],submitted_answer=r['answer'],
+            evidence.append(dict(question_id=r['question'],prompt=q['prompt'],submitted_answer=answer_text(item,r['answer']),
                                  confidence=r['confidence'],correct=bool(r['correct']),explanation=item['why']))
             if not r['correct']:
                 errors.setdefault(item['skill'],[]).append(r)
@@ -208,13 +217,14 @@ class Journey:
         recs,patterns = [],[]
         tips = dict(recall='Review the governing rule.',comprehension='Trace one step at a time.',
                     application='Write down each state change.',transfer='Identify the rule in a new setting.')
-        for skill,bad in sorted(errors.items(),key=lambda p:-max(r['confidence'] for r in p[1])):
+        for skill,bad in sorted(errors.items(),key=lambda p:(-len(p[1]),-max(r['confidence'] for r in p[1]))):
             recs.append(dict(id=s['id']+':'+skill,concept_id=topic,topic_id=topic,
                              title=self.names[topic]+' · '+skill,description=tips[skill]))
-            if len(bad)>=2:
-                patterns.append(dict(id=uuid4().hex,concept_id=topic,title='Possible difficulty with '+skill,
-                                     explanation='Repeated misses in this set. Check '+PREREQ[topic]+'.',
-                                     evidence_question_ids=[r['question'] for r in bad]))
+        for signature, bad in detect_patterns(rows):
+            title, explanation = PATTERNS[signature]
+            patterns.append(dict(id=s['id']+':'+signature,concept_id=topic,title=title,
+                                 explanation=explanation+' This is a tentative pattern, not a diagnosis.',
+                                 evidence_question_ids=[r['question'] for r in bad]))
         due = None
         if s['mode']=='diagnostic' and not s['parent']:
             days = int(os.getenv('RETEST_DAYS','3'))

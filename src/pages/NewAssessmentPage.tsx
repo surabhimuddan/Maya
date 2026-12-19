@@ -195,7 +195,7 @@ export function NewAssessmentPage() {
             {(
               [
                 ["diagnostic", "Diagnostic", "No feedback until the end, so the report reflects what you can do independently."],
-                ["practice", "Practice", "See an explanation after each answer is recorded."],
+                ["practice", "Practice", api.kind === "mock" ? "See an explanation after each answer is recorded." : "Get feedback after each answer and practise at an adjustable difficulty."],
               ] as const
             ).map(([value, label, hint]) => (
               <label

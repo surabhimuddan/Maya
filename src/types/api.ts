@@ -59,6 +59,8 @@ export interface AssessmentSession {
   total_questions: number;
   answered_count: number;
   current_question: Question | null;
+  /** Active practice question difficulty; omitted for fixed diagnostics and demo. */
+  practice_difficulty?: Difficulty;
   created_at: string;
 }
 

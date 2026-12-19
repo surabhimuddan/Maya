@@ -124,6 +124,9 @@ function Workspace({
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="font-medium">{topicName ?? "Assessment"}</span>
           <Badge tone={session.mode === "diagnostic" ? "accent" : "neutral"}>{MODE_LABEL[session.mode]}</Badge>
+            {session.mode === "practice" && session.practice_difficulty && (
+              <Badge tone="neutral">Adaptive · {session.practice_difficulty}</Badge>
+            )}
         </div>
         <Link to="/" className="text-sm font-medium text-ink-soft hover:text-ink hover:underline">
           Save and exit

@@ -82,7 +82,7 @@ class Flow(unittest.TestCase):
     def journey(self,call):
         self.assertEqual(call('/health')['status'],'ok')
         self.assertIsNone(call('/dashboard')['accuracy'])
-        call('/assessments',dict(BASE,question_count=6),422)
+        call('/assessments',dict(BASE,question_count=9),422)
         s = call('/assessments',BASE)
         path = '/assessments/'+s['id']
         call(path+'/complete',{},409)
