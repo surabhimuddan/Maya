@@ -1,0 +1,6 @@
+# Architecture and scope
+React or terminal client → FastAPI with strict Pydantic schemas (or loopback Python HTTP adapter) → Journey transaction → SQLite. Bank builds immutable private item snapshots. Only the current public question leaves the server. Metrics operate on stored responses and completion snapshots are reused.
+
+Phases 1–2 cover local storage, assessment lifecycle and dashboard. Early later-phase work includes rule-based recommendations, one prerequisite per topic, delayed equivalent forms, CI tests and a container recipe. The starter bank is authored locally and needs educator validation. Difficulty changes numeric workload, with overlap between forms. Transfer questions are contextual proxies and the topic is visible. Results do not establish learning effectiveness.
+
+Next validate questions and expand parallel forms, then add Supabase identity and per-user PostgreSQL policies before shared trials. Add rate limits, structured logging, consent and aggregate evaluation, then grounded content ingestion and validated Groq generation. No hosted deployment, AI generation, file processing, vector retrieval, multi-user isolation or React integration is included. CI runs tests only.

@@ -1,0 +1,510 @@
+{
+  "synthetic": true,
+  "requests": [
+    {
+      "path": "/topics",
+      "body": null,
+      "response": [
+        {
+          "id": "stacks",
+          "name": "Stacks",
+          "description": "Trace last-in, first-out operations and nested state.",
+          "subject": "DSA"
+        },
+        {
+          "id": "recursion",
+          "name": "Recursion",
+          "description": "Follow calls, stopping conditions and return values.",
+          "subject": "DSA"
+        },
+        {
+          "id": "binary-search",
+          "name": "Binary Search",
+          "description": "Find boundaries in ordered data and monotone decisions.",
+          "subject": "DSA"
+        }
+      ]
+    },
+    {
+      "path": "/assessments",
+      "body": {
+        "topic_id": "binary-search",
+        "mode": "practice",
+        "question_count": 1,
+        "difficulty": "beginner",
+        "recommendation_id": "84b0aadd51324c1e8b4ddea921ea0af6:recall"
+      },
+      "response": {
+        "id": "84b0aadd51324c1e8b4ddea921ea0af6",
+        "topic_id": "binary-search",
+        "mode": "diagnostic",
+        "created_at": "2026-12-19T06:16:08.068368+00:00",
+        "status": "in_progress",
+        "total_questions": 4,
+        "answered_count": 0,
+        "current_question": {
+          "id": "c6083b6af1da426f8decfe4e47efd0b5",
+          "prompt": "For standard ascending binary search, what ordering is required?",
+          "kind": "mcq",
+          "options": [
+            {
+              "id": "0",
+              "text": "Only the endpoints sorted"
+            },
+            {
+              "id": "1",
+              "text": "Nondecreasing"
+            },
+            {
+              "id": "2",
+              "text": "Random"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/assessments/84b0aadd51324c1e8b4ddea921ea0af6/answers",
+      "body": {
+        "question_id": "c6083b6af1da426f8decfe4e47efd0b5",
+        "answer": "0",
+        "confidence": 90.0
+      },
+      "response": {
+        "recorded": true,
+        "session": {
+          "id": "84b0aadd51324c1e8b4ddea921ea0af6",
+          "topic_id": "binary-search",
+          "mode": "diagnostic",
+          "created_at": "2026-12-19T06:16:08.068368+00:00",
+          "status": "in_progress",
+          "total_questions": 4,
+          "answered_count": 1,
+          "current_question": {
+            "id": "a0ec5ab5a83d4de99d3a040003dff8b4",
+            "prompt": "With inclusive bounds 0 and 8, mid is 4. The ascending array value there is below target. New low index?",
+            "kind": "text"
+          }
+        }
+      }
+    },
+    {
+      "path": "/assessments/84b0aadd51324c1e8b4ddea921ea0af6/answers",
+      "body": {
+        "question_id": "a0ec5ab5a83d4de99d3a040003dff8b4",
+        "answer": "0",
+        "confidence": 90.0
+      },
+      "response": {
+        "recorded": true,
+        "session": {
+          "id": "84b0aadd51324c1e8b4ddea921ea0af6",
+          "topic_id": "binary-search",
+          "mode": "diagnostic",
+          "created_at": "2026-12-19T06:16:08.068368+00:00",
+          "status": "in_progress",
+          "total_questions": 4,
+          "answered_count": 2,
+          "current_question": {
+            "id": "58d4f658a41940bca9730cb8a111cdf0",
+            "prompt": "What integer is printed?",
+            "kind": "code",
+            "code_snippet": "lo, hi = 0, 8\nwhile lo < hi:\n    m = (lo + hi) // 2\n    if m * 2 >= 7: hi = m\n    else: lo = m + 1\nprint(lo)",
+            "language": "python"
+          }
+        }
+      }
+    },
+    {
+      "path": "/assessments/84b0aadd51324c1e8b4ddea921ea0af6/answers",
+      "body": {
+        "question_id": "58d4f658a41940bca9730cb8a111cdf0",
+        "answer": "0",
+        "confidence": 90.0
+      },
+      "response": {
+        "recorded": true,
+        "session": {
+          "id": "84b0aadd51324c1e8b4ddea921ea0af6",
+          "topic_id": "binary-search",
+          "mode": "diagnostic",
+          "created_at": "2026-12-19T06:16:08.068368+00:00",
+          "status": "in_progress",
+          "total_questions": 4,
+          "answered_count": 3,
+          "current_question": {
+            "id": "b292be3abc8349378e95c13cb4f992ac",
+            "prompt": "A machine passes at all integer settings above its first passing setting. Setting 4 fails, 8 passes. Using the floor midpoint of those two settings, which setting should you probe next?",
+            "kind": "text"
+          }
+        }
+      }
+    },
+    {
+      "path": "/assessments/84b0aadd51324c1e8b4ddea921ea0af6/answers",
+      "body": {
+        "question_id": "b292be3abc8349378e95c13cb4f992ac",
+        "answer": "0",
+        "confidence": 90.0
+      },
+      "response": {
+        "recorded": true,
+        "session": {
+          "id": "84b0aadd51324c1e8b4ddea921ea0af6",
+          "topic_id": "binary-search",
+          "mode": "diagnostic",
+          "created_at": "2026-12-19T06:16:08.068368+00:00",
+          "status": "in_progress",
+          "total_questions": 4,
+          "answered_count": 4,
+          "current_question": null
+        }
+      }
+    },
+    {
+      "path": "/assessments/84b0aadd51324c1e8b4ddea921ea0af6/complete",
+      "body": {},
+      "response": {
+        "accuracy": 0.0,
+        "mean_confidence": 90.0,
+        "scored_count": 4,
+        "calibration_gap_pp": 90.0,
+        "dimensions": [
+          {
+            "dimension": "recall",
+            "sample_count": 1,
+            "accuracy": 0.0,
+            "mean_confidence": 90.0
+          },
+          {
+            "dimension": "comprehension",
+            "sample_count": 1,
+            "accuracy": 0.0,
+            "mean_confidence": 90.0
+          },
+          {
+            "dimension": "application",
+            "sample_count": 1,
+            "accuracy": 0.0,
+            "mean_confidence": 90.0
+          },
+          {
+            "dimension": "transfer",
+            "sample_count": 1,
+            "accuracy": 0.0,
+            "mean_confidence": 90.0
+          },
+          {
+            "dimension": "retention",
+            "sample_count": 0,
+            "accuracy": null,
+            "mean_confidence": null
+          }
+        ],
+        "transfer_gap_pp": 0.0,
+        "brier_score": 0.81,
+        "assessment_id": "84b0aadd51324c1e8b4ddea921ea0af6",
+        "topic_id": "binary-search",
+        "evidence": [
+          {
+            "question_id": "c6083b6af1da426f8decfe4e47efd0b5",
+            "prompt": "For standard ascending binary search, what ordering is required?",
+            "submitted_answer": "0",
+            "confidence": 90.0,
+            "correct": false,
+            "explanation": "Sorted order lets one comparison eliminate a range."
+          },
+          {
+            "question_id": "a0ec5ab5a83d4de99d3a040003dff8b4",
+            "prompt": "With inclusive bounds 0 and 8, mid is 4. The ascending array value there is below target. New low index?",
+            "submitted_answer": "0",
+            "confidence": 90.0,
+            "correct": false,
+            "explanation": "Discard mid and all smaller indices. Low becomes 5."
+          },
+          {
+            "question_id": "58d4f658a41940bca9730cb8a111cdf0",
+            "prompt": "What integer is printed?",
+            "submitted_answer": "0",
+            "confidence": 90.0,
+            "correct": false,
+            "explanation": "The loop keeps the first qualifying index in range and converges to 4."
+          },
+          {
+            "question_id": "b292be3abc8349378e95c13cb4f992ac",
+            "prompt": "A machine passes at all integer settings above its first passing setting. Setting 4 fails, 8 passes. Using the floor midpoint of those two settings, which setting should you probe next?",
+            "submitted_answer": "0",
+            "confidence": 90.0,
+            "correct": false,
+            "explanation": "Halve the range between the known failure and success. The floor midpoint is 6."
+          }
+        ],
+        "recommendations": [
+          {
+            "id": "84b0aadd51324c1e8b4ddea921ea0af6:recall",
+            "concept_id": "binary-search",
+            "topic_id": "binary-search",
+            "title": "Binary Search \u00b7 recall",
+            "description": "Review the governing rule."
+          },
+          {
+            "id": "84b0aadd51324c1e8b4ddea921ea0af6:comprehension",
+            "concept_id": "binary-search",
+            "topic_id": "binary-search",
+            "title": "Binary Search \u00b7 comprehension",
+            "description": "Trace one step at a time."
+          },
+          {
+            "id": "84b0aadd51324c1e8b4ddea921ea0af6:application",
+            "concept_id": "binary-search",
+            "topic_id": "binary-search",
+            "title": "Binary Search \u00b7 application",
+            "description": "Write down each state change."
+          },
+          {
+            "id": "84b0aadd51324c1e8b4ddea921ea0af6:transfer",
+            "concept_id": "binary-search",
+            "topic_id": "binary-search",
+            "title": "Binary Search \u00b7 transfer",
+            "description": "Identify the rule in a new setting."
+          }
+        ],
+        "misconceptions": [],
+        "reassessment_due_at": "2026-12-22T06:16:08.135109+00:00",
+        "completed_at": "2026-12-19T06:16:08.135109+00:00"
+      }
+    },
+    {
+      "path": "/assessments",
+      "body": {
+        "topic_id": "binary-search",
+        "mode": "practice",
+        "question_count": 1,
+        "difficulty": "beginner",
+        "recommendation_id": "84b0aadd51324c1e8b4ddea921ea0af6:recall"
+      },
+      "response": {
+        "id": "ba0ea9a2a4db4e5ba074d8b39b9899be",
+        "topic_id": "binary-search",
+        "mode": "practice",
+        "created_at": "2026-12-19T06:16:08.150398+00:00",
+        "status": "in_progress",
+        "total_questions": 1,
+        "answered_count": 0,
+        "current_question": {
+          "id": "e18ae45b73f14db5bbc6cb7db29af4d4",
+          "prompt": "For standard ascending binary search, what ordering is required?",
+          "kind": "mcq",
+          "options": [
+            {
+              "id": "0",
+              "text": "Nondecreasing"
+            },
+            {
+              "id": "1",
+              "text": "Random"
+            },
+            {
+              "id": "2",
+              "text": "Only the endpoints sorted"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/assessments/ba0ea9a2a4db4e5ba074d8b39b9899be/answers",
+      "body": {
+        "question_id": "e18ae45b73f14db5bbc6cb7db29af4d4",
+        "answer": "0",
+        "confidence": 50.0
+      },
+      "response": {
+        "recorded": true,
+        "session": {
+          "id": "ba0ea9a2a4db4e5ba074d8b39b9899be",
+          "topic_id": "binary-search",
+          "mode": "practice",
+          "created_at": "2026-12-19T06:16:08.150398+00:00",
+          "status": "in_progress",
+          "total_questions": 1,
+          "answered_count": 1,
+          "current_question": null
+        },
+        "feedback": {
+          "correct": true,
+          "expected_answer": "Nondecreasing",
+          "explanation": "Sorted order lets one comparison eliminate a range."
+        }
+      }
+    },
+    {
+      "path": "/assessments/ba0ea9a2a4db4e5ba074d8b39b9899be/complete",
+      "body": {},
+      "response": {
+        "accuracy": 100.0,
+        "mean_confidence": 50.0,
+        "scored_count": 1,
+        "calibration_gap_pp": -50.0,
+        "dimensions": [
+          {
+            "dimension": "recall",
+            "sample_count": 1,
+            "accuracy": 100.0,
+            "mean_confidence": 50.0
+          },
+          {
+            "dimension": "comprehension",
+            "sample_count": 0,
+            "accuracy": null,
+            "mean_confidence": null
+          },
+          {
+            "dimension": "application",
+            "sample_count": 0,
+            "accuracy": null,
+            "mean_confidence": null
+          },
+          {
+            "dimension": "transfer",
+            "sample_count": 0,
+            "accuracy": null,
+            "mean_confidence": null
+          },
+          {
+            "dimension": "retention",
+            "sample_count": 0,
+            "accuracy": null,
+            "mean_confidence": null
+          }
+        ],
+        "transfer_gap_pp": null,
+        "brier_score": 0.25,
+        "assessment_id": "ba0ea9a2a4db4e5ba074d8b39b9899be",
+        "topic_id": "binary-search",
+        "evidence": [
+          {
+            "question_id": "e18ae45b73f14db5bbc6cb7db29af4d4",
+            "prompt": "For standard ascending binary search, what ordering is required?",
+            "submitted_answer": "0",
+            "confidence": 50.0,
+            "correct": true,
+            "explanation": "Sorted order lets one comparison eliminate a range."
+          }
+        ],
+        "recommendations": [],
+        "misconceptions": [],
+        "reassessment_due_at": null,
+        "completed_at": "2026-12-19T06:16:08.168463+00:00"
+      }
+    },
+    {
+      "path": "/dashboard",
+      "body": null,
+      "response": {
+        "accuracy": 20.0,
+        "mean_confidence": 82.0,
+        "scored_count": 5,
+        "calibration_gap_pp": 62.0,
+        "dimensions": [
+          {
+            "dimension": "recall",
+            "sample_count": 2,
+            "accuracy": 50.0,
+            "mean_confidence": 70.0
+          },
+          {
+            "dimension": "comprehension",
+            "sample_count": 1,
+            "accuracy": 0.0,
+            "mean_confidence": 90.0
+          },
+          {
+            "dimension": "application",
+            "sample_count": 1,
+            "accuracy": 0.0,
+            "mean_confidence": 90.0
+          },
+          {
+            "dimension": "transfer",
+            "sample_count": 1,
+            "accuracy": 0.0,
+            "mean_confidence": 90.0
+          },
+          {
+            "dimension": "retention",
+            "sample_count": 0,
+            "accuracy": null,
+            "mean_confidence": null
+          }
+        ],
+        "recent_assessments": [
+          {
+            "topic_id": "binary-search",
+            "topic_name": "Binary Search",
+            "id": "ba0ea9a2a4db4e5ba074d8b39b9899be",
+            "mode": "practice",
+            "created_at": "2026-12-19T06:16:08.150398+00:00",
+            "status": "completed",
+            "completed_at": "2026-12-19T06:16:08.168463+00:00",
+            "accuracy": 100.0,
+            "mean_confidence": 50.0,
+            "scored_count": 1
+          },
+          {
+            "topic_id": "binary-search",
+            "topic_name": "Binary Search",
+            "id": "84b0aadd51324c1e8b4ddea921ea0af6",
+            "mode": "diagnostic",
+            "created_at": "2026-12-19T06:16:08.068368+00:00",
+            "status": "completed",
+            "completed_at": "2026-12-19T06:16:08.135109+00:00",
+            "accuracy": 0.0,
+            "mean_confidence": 90.0,
+            "scored_count": 4
+          }
+        ],
+        "recommendations": [
+          {
+            "id": "84b0aadd51324c1e8b4ddea921ea0af6:recall",
+            "concept_id": "binary-search",
+            "topic_id": "binary-search",
+            "title": "Binary Search \u00b7 recall",
+            "description": "Review the governing rule."
+          },
+          {
+            "id": "84b0aadd51324c1e8b4ddea921ea0af6:comprehension",
+            "concept_id": "binary-search",
+            "topic_id": "binary-search",
+            "title": "Binary Search \u00b7 comprehension",
+            "description": "Trace one step at a time."
+          },
+          {
+            "id": "84b0aadd51324c1e8b4ddea921ea0af6:application",
+            "concept_id": "binary-search",
+            "topic_id": "binary-search",
+            "title": "Binary Search \u00b7 application",
+            "description": "Write down each state change."
+          },
+          {
+            "id": "84b0aadd51324c1e8b4ddea921ea0af6:transfer",
+            "concept_id": "binary-search",
+            "topic_id": "binary-search",
+            "title": "Binary Search \u00b7 transfer",
+            "description": "Identify the rule in a new setting."
+          }
+        ],
+        "upcoming_reassessments": [
+          {
+            "topic_id": "binary-search",
+            "topic_name": "Binary Search",
+            "id": "84b0aadd51324c1e8b4ddea921ea0af6",
+            "source_assessment_id": "84b0aadd51324c1e8b4ddea921ea0af6",
+            "due_at": "2026-12-22T06:16:08.135109+00:00",
+            "status": "upcoming"
+          }
+        ]
+      }
+    }
+  ]
+}
