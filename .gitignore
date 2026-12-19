@@ -7,3 +7,14 @@ coverage
 !.env.example
 *.tsbuildinfo
 .DS_Store
+
+# Local backend artifacts
+*.sqlite3*
+*.db
+*.db-*
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.vercel/
+backend/test_connection.py

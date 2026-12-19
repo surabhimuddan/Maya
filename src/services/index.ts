@@ -1,4 +1,5 @@
-import { config } from "../config";
+import { config, supabaseAuthConfigured } from "../config";
+import { getValidAccessToken } from "../auth/supabaseAuth";
 import { HttpIllusionApi } from "./api";
 import { MockIllusionApi } from "./mockApi";
 import type { IllusionApi } from "./types";
@@ -9,7 +10,7 @@ import type { IllusionApi } from "./types";
  * adapter are never replaced with mock data.
  */
 export function createApi(): IllusionApi {
-  return config.useMocks ? new MockIllusionApi() : new HttpIllusionApi();
+  return config.useMocks ? new MockIllusionApi() : new HttpIllusionApi({ getAccessToken: supabaseAuthConfigured ? getValidAccessToken : undefined });
 }
 
 export { HttpIllusionApi, MockIllusionApi };

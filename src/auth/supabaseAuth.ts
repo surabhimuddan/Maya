@@ -95,17 +95,29 @@ export async function signOut(session: AuthSession | null): Promise<void> {
   }
 }
 
+// Coalesce overlapping refreshes so a rotated refresh token is used once.
+let refreshing: Promise<string | null> | null = null;
+
 /** Returns a valid access token, refreshing if it expires within 60 s. */
 export async function getValidAccessToken(): Promise<string | null> {
   const session = loadStoredSession();
   if (!session) return null;
   if (session.expires_at - 60 > Date.now() / 1000) return session.access_token;
-  try {
-    const refreshed = toSession(await goTrue("/token?grant_type=refresh_token", { refresh_token: session.refresh_token }));
-    store(refreshed);
-    return refreshed?.access_token ?? null;
-  } catch {
-    store(null);
-    return null;
+  if (!refreshing) {
+    refreshing = (async () => {
+      try {
+        const refreshed = toSession(await goTrue("/token?grant_type=refresh_token", { refresh_token: session.refresh_token }));
+        // Do not restore a session after sign-out or a different login.
+        if (loadStoredSession()?.refresh_token !== session.refresh_token) return null;
+        store(refreshed);
+        return refreshed?.access_token ?? null;
+      } catch {
+        if (loadStoredSession()?.refresh_token === session.refresh_token) store(null);
+        return null;
+      } finally {
+        refreshing = null;
+      }
+    })();
   }
+  return refreshing;
 }

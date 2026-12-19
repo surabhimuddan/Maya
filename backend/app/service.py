@@ -2,21 +2,71 @@ import json
 import os
 import sqlite3
 from datetime import datetime, timezone, timedelta
+from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
 
 from .bank import generate, PREREQ
 from .metrics import summarize
+from .deployment import validate_hosted
 
 ROOT = Path(__file__).resolve().parents[2] / 'database'
 PREFIX = '/api/v1'
+
+# Read the local environment file when python-dotenv is installed.
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    pass
+else:
+    load_dotenv(Path(__file__).resolve().parents[1] / '.env')
+
+
+def postgres_enabled():
+    mode = os.getenv('ILLUSION_DB_MODE', 'sqlite').strip().lower()
+    if mode not in ('sqlite', 'postgres'):
+        raise RuntimeError('ILLUSION_DB_MODE must be sqlite or postgres')
+    return mode == 'postgres'
+
+
+class PostgresQueries:
+    # Journey uses fixed SQL statements with SQLite-style parameter markers.
+    # Values still travel separately as driver-bound parameters.
+    def __init__(self, conn):
+        self.conn = conn
+
+    def execute(self, sql, params=()):
+        return self.conn.execute(sql.replace('?', '%s'), params)
+
+
+@contextmanager
+def postgres_transaction(write=False):
+    import psycopg
+    from psycopg.rows import dict_row
+
+    url = os.getenv('DATABASE_URL', '').strip()
+    if not url:
+        raise RuntimeError('Set DATABASE_URL in backend/.env')
+    with psycopg.connect(url, row_factory=dict_row, prepare_threshold=None,
+                         sslmode='require', connect_timeout=10) as conn:
+        with conn.transaction():
+            if not write:
+                conn.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
+            conn.execute('SET LOCAL search_path TO illusion, pg_catalog')
+            conn.execute("SET LOCAL statement_timeout = '10s'")
+            conn.execute("SET LOCAL lock_timeout = '4s'")
+            # Keep the demo's retry/completion operations serialized across workers.
+            # All application writes begin here; production can use per-user locks.
+            if write:
+                conn.execute('LOCK TABLE illusion.sessions IN SHARE ROW EXCLUSIVE MODE')
+            yield PostgresQueries(conn)
 
 
 class Problem(Exception):
     def __init__(self, status, message):
         self.status = status
         self.body = {'error': {'code': {400:'bad_request',401:'unauthorized',404:'not_found',
-                     409:'conflict',422:'invalid',501:'unsupported'}[status], 'message':message}}
+                     409:'conflict',422:'invalid',501:'unsupported',503:'auth_unavailable'}[status], 'message':message}}
 
 
 def require(ok, message='Invalid request', status=422):
@@ -29,6 +79,14 @@ def database():
 
 
 def init():
+    validate_hosted()
+    if postgres_enabled():
+        # Run the explicit migration through the Supabase SQL editor first.
+        with postgres_transaction() as db:
+            db.execute('SELECT id, name, description FROM topics LIMIT 1').fetchall()
+            db.execute('SELECT id, owner, topic, mode, level, created, items, result, due, parent FROM sessions LIMIT 0')
+            db.execute('SELECT session, position, question, answer, confidence, correct FROM answers LIMIT 0')
+        return
     db = database()
     try:
         with db:
@@ -40,17 +98,19 @@ def init():
 
 
 def request(method, path, body=None, token='', topic_filter=None):
-    secret = os.getenv('ILLUSION_TOKEN')
-    if secret and path != '/health':
-        from secrets import compare_digest
-        require(compare_digest(token.encode(), ('Bearer '+secret).encode()),'Invalid token',401)
+    validate_hosted()
+    from .auth import resolve_owner
+    owner = 'local' if path == '/health' else resolve_owner(token)
+    if postgres_enabled():
+        with postgres_transaction(write=method=='POST') as db:
+            return Journey(db,owner).route(method,path,body,topic_filter)
     db = database()
     try:
         db.row_factory = sqlite3.Row
         db.execute('PRAGMA foreign_keys=ON')
         with db:
             db.execute('BEGIN IMMEDIATE' if method=='POST' else 'BEGIN')
-            return Journey(db,'local').route(method,path,body,topic_filter)
+            return Journey(db,owner).route(method,path,body,topic_filter)
     finally:
         db.close()
 
@@ -95,8 +155,8 @@ class Journey:
             require(any(r['id']==rid for r in json.loads(source['result'])['recommendations']))
             focus = rid.split(':')[-1]
         sid = uuid4().hex
-        variant = self.db.execute('SELECT count(*) FROM sessions WHERE owner=? AND topic=?',
-                                  (self.owner,topic)).fetchone()[0]
+        variant = self.db.execute('SELECT count(*) AS n FROM sessions WHERE owner=? AND topic=?',
+                                  (self.owner,topic)).fetchone()['n']
         items = generate(topic,level,count,focus,parent is not None,variant)
         self.db.execute('INSERT INTO sessions(id,owner,topic,mode,level,created,items,parent) VALUES(?,?,?,?,?,?,?,?)',
                         (sid,self.owner,topic,mode,level,self.now.isoformat(),json.dumps(items),parent))
@@ -121,7 +181,7 @@ class Journey:
             if 'options' in item['public']:
                 require(a in [o['id'] for o in item['public']['options']],'Select an option ID')
             correct = a.strip()==item['key']
-            self.db.execute('INSERT INTO answers VALUES(?,?,?,?,?,?)',(s['id'],i,q,a,c,correct))
+            self.db.execute('INSERT INTO answers VALUES(?,?,?,?,?,?)',(s['id'],i,q,a,c,int(correct)))
         out = dict(recorded=True,session=self.session(s))
         if s['mode']=='practice':
             out['feedback'] = dict(correct=correct,expected_answer=item['expected'],explanation=item['why'])

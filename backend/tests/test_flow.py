@@ -19,7 +19,7 @@ class Flow(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        env = patch.dict(os.environ, ILLUSION_DB=tmp.name+'/test.sqlite3', ILLUSION_TOKEN='', RETEST_DAYS='3')
+        env = patch.dict(os.environ, ILLUSION_DB=tmp.name+'/test.sqlite3', ILLUSION_TOKEN='', RETEST_DAYS='3', ILLUSION_DB_MODE='sqlite', ILLUSION_AUTH_MODE='demo')
         env.start()
         self.addCleanup(env.stop)
         api.init()

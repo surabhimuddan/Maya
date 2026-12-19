@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 
 from . import schemas as dto
 from .service import init, request, Problem, PREFIX
+from .deployment import cors_origins
 
 
 @asynccontextmanager
@@ -14,8 +15,8 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Illusion local", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173','http://127.0.0.1:5173'],
+app = FastAPI(title="Illusion API", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=cors_origins(),
                    allow_methods=['GET','POST'],allow_headers=['Authorization','Content-Type'])
 
 

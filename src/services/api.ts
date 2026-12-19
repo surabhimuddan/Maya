@@ -54,7 +54,7 @@ function isApiErrorBody(value: unknown): value is ApiError {
  */
 export class HttpIllusionApi implements IllusionApi {
   readonly kind = "http" as const;
-  readonly capabilities = { materialUpload: true };
+  readonly capabilities = { materialUpload: false };
 
   private readonly baseUrl: string;
   private readonly fetchImpl: FetchLike;

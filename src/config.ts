@@ -18,7 +18,7 @@ export const config = {
   useMocks: resolveUseMocks(),
   apiBaseUrl: (env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, "") || "http://localhost:8000/api/v1",
   supabaseUrl: (env.VITE_SUPABASE_URL as string | undefined)?.replace(/\/+$/, "") || "",
-  supabaseAnonKey: (env.VITE_SUPABASE_ANON_KEY as string | undefined) || "",
+  supabaseAnonKey: (env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined) || (env.VITE_SUPABASE_ANON_KEY as string | undefined) || "",
   requestTimeoutMs: 20000,
   /** Accepted learning-material uploads (proposed; see handoff). */
   maxUploadBytes: 10 * 1024 * 1024,
