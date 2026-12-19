@@ -1,6 +1,9 @@
-*.sqlite3*
+node_modules
+dist
+coverage
+*.local
 .env
-.venv/
-__pycache__/
-.pytest_cache/
-*.pyc
+.env.*
+!.env.example
+*.tsbuildinfo
+.DS_Store
