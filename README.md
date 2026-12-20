@@ -1,10 +1,45 @@
-# Illusion — frontend
+# Maya: See beyond the illusion of understanding
 
-*Understand how well you understand.*
+*Confidence is a feeling. Understanding is something we can test.*
 
-The React frontend for Illusion, an educational diagnostic that compares a student's **pre-feedback confidence** with their **demonstrated performance** across recall, comprehension, application, transfer and retention. Then it recommends targeted practice and schedules a delayed check.
+Maya is a full-stack educational diagnostic that compares a student's **pre-feedback confidence** with their **demonstrated performance** across recall, comprehension, application, transfer and retention. Then it recommends targeted practice and schedules a delayed check.
 
-The frontend runs end to end on a built-in **mock adapter**, which keeps clearly labelled demo data in the browser. It switches to the real FastAPI backend through configuration. See [`../docs/FRONTEND_HANDOFF.md`](../docs/FRONTEND_HANDOFF.md) for the integration contract.
+**Live prototype:** [maya-miren.vercel.app](https://maya-miren.vercel.app) | **Built by Surabhi Muddan**
+
+The current deployed UI uses the legacy name Illusion.
+
+The frontend runs end to end on a built-in **mock adapter**, which keeps clearly labelled demo data in the browser. It switches to the real FastAPI backend through configuration. See [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) for the integration contract.
+
+
+## How Maya measures understanding
+
+Maya is a functional prototype covering **Stacks, Recursion and Binary Search**. Its curated, deterministic question engine assesses five dimensions: recall (remembering a rule), comprehension (understanding why it works), application (using it), transfer (using it in a new setting), and retention (demonstrating knowledge in a delayed follow-up). Initial assessments cover the first four dimensions; retention is measured separately through delayed reassessments, scheduled three days later by default.
+
+### Scoring and confidence calibration
+
+Before seeing correctness feedback, the learner submits an answer and a confidence rating from 0 to 100. The backend checks the submitted answer (with surrounding whitespace removed) against a private answer key and records correctness as 0 or 1. Diagnostic sessions withhold feedback until completion; practice sessions provide immediate feedback.
+
+For the same N scored answers, Maya calculates:
+
+| Metric | Calculation |
+| --- | --- |
+| Accuracy (%) | 100 × correct answers / N |
+| Mean confidence (%) | Sum of confidence ratings / N |
+| Calibration gap (percentage points) | Mean confidence − accuracy |
+| Brier score | Mean of (confidence / 100 − correctness)²; lower is better |
+| Transfer gap (percentage points) | Recall accuracy − transfer accuracy, only if both are available |
+
+For example, two answers rated 80% and 60% confident, with the first correct and the second incorrect, produce **50% accuracy**, **70% mean confidence**, a **+20 percentage-point calibration gap**, and a **0.20 Brier score**. Positive calibration gaps indicate overconfidence in the observed answers; negative gaps indicate underconfidence. A near-zero aggregate gap does not necessarily mean mastery or perfect item-level calibration. Metrics without observed answers are left unavailable, not treated as zero.
+
+### How misconceptions are flagged
+
+Specific incorrect options and numeric errors are mapped to predefined patterns, such as confusing FIFO with LIFO, omitting a recursive base-case call, or retaining an already-rejected midpoint in binary search. A possible misconception is reported only when **at least two distinct incorrect questions in the assessment match the same pattern**. A single wrong answer, an unrecognized error, or a confidence rating alone cannot trigger a misconception flag. Each flag includes its supporting question IDs and is presented as a tentative observation, not a diagnosis.
+
+Recommendations prioritize dimensions with more mistakes, breaking ties using the highest confidence on a mistaken answer. In practice mode, an incorrect answer reduces the next question's difficulty by one level; a correct answer with confidence of at least 75% raises it by one level; a correct lower-confidence answer leaves difficulty unchanged. Difficulty stays within beginner, intermediate and advanced. Diagnostics and delayed reassessments remain fixed-difficulty.
+
+The knowledge map uses provisional thresholds only when a topic has at least three scored answers: demonstrated at 80% or higher, developing at 60% to below 80%, and needs practice below 60%. Topics with one or two observations remain developing; unassessed concepts are not presumed mastered.
+
+The implementation is rule-based and requires no paid LLM API. These metrics and thresholds are exploratory heuristics, not validated psychometric measures. See [scoring implementation](backend/app/metrics.py), [adaptive rules](backend/app/adaptive.py), [assessment service](backend/app/service.py), and [adaptive practice documentation](docs/ADAPTIVE_PRACTICE.md).
 
 ## Prerequisites
 
@@ -31,7 +66,7 @@ Demo tips:
 
 ## Configuration
 
-Copy `.env.example` to `.env.local` and edit it. Every `VITE_*` value is bundled into public client code, so **never put secrets or service-role keys here**.
+Inside the frontend directory, copy `.env.example` to `.env.local` and edit it. Every `VITE_*` value is bundled into public client code, so **never put secrets or service-role keys here**.
 
 | Variable | Purpose | Example |
 |---|---|---|
@@ -42,13 +77,15 @@ Copy `.env.example` to `.env.local` and edit it. Every `VITE_*` value is bundled
 
 ## Live mode (real backend)
 
+Follow [backend setup](docs/SETUP.md) to run the Python API locally, or [Vercel deployment](docs/VERCEL_DEPLOYMENT.md) for hosting both services. For signed-in accounts, see [Supabase authentication](docs/SUPABASE_AUTH.md) and [local Supabase setup](docs/SUPABASE_LOCAL.md).
+
 ```bash
 # .env.local
 VITE_USE_MOCKS=false
 VITE_API_BASE_URL=http://localhost:8000/api/v1
 ```
 
-Then run `npm run dev`. If the Supabase variables are set, `/login` and `/register` use Supabase email and password sign-in, and the access token is sent as `Authorization: Bearer …`. Without them, the login page offers **Continue without signing in**. Use that only for a local backend that has auth disabled. The backend must allow CORS from the dev origin (`http://localhost:5173`).
+Then run `npm run dev`. If the Supabase variables are set, `/login` and `/register` use Supabase email and password sign-in, and the access token is sent as `Authorization: Bearer <access_token>`. Without them, the login page offers **Continue without signing in**. Use that only for a local backend that has auth disabled. The backend must allow CORS from the dev origin (`http://localhost:5173`).
 
 API errors are always shown as errors. The app never falls back to mock data in live mode.
 
