@@ -1,3 +1,5 @@
+import { useAuth } from "./auth/AuthContext";
+import { HomePage } from "./pages/HomePage";
 import { lazy, Suspense, type ComponentType } from "react";
 import { Route, Routes } from "react-router";
 import { LoadingState } from "./components/ui";
@@ -28,13 +30,17 @@ const HistoryPage = lazyPage(() => import("./pages/HistoryPage"), "HistoryPage")
 const SettingsPage = lazyPage(() => import("./pages/SettingsPage"), "SettingsPage");
 
 export function AppRoutes() {
+  const { user, ready } = useAuth();
   return (
     <Routes>
+      <Route path="/welcome" element={<HomePage />} />
+      {!ready ? <Route path="/" element={<LoadingState />} /> : !user && <Route path="/" element={<HomePage />} />}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
-          <Route index element={<DashboardPage />} />
+          {ready && user && <Route index element={<DashboardPage />} />}
+          <Route path="dashboard" element={<DashboardPage />} />
           <Route path="assessments/new" element={<NewAssessmentPage />} />
           <Route path="assessments/:assessmentId" element={<AssessmentWorkspacePage />} />
           <Route path="assessments/:assessmentId/results" element={<ResultsPage />} />

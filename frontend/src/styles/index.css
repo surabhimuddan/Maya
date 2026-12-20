@@ -6,27 +6,27 @@
  * deficiency (confidence = violet, accuracy = teal).
  */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
-  --color-ink: #1c1b29;
-  --color-ink-soft: #55536a;
-  --color-ink-faint: #6e6c83;
-  --color-surface: #ffffff;
-  --color-canvas: #f7f7fb;
-  --color-line: #e5e4ee;
-  --color-line-strong: #cfcde0;
+  --color-ink: #321b27;
+  --color-ink-soft: #604453;
+  --color-ink-faint: #785f68;
+  --color-surface: #fffdfa;
+  --color-canvas: #fbf4e9;
+  --color-line: #e9dacf;
+  --color-line-strong: #d1bfae;
 
-  --color-accent-50: #f4f3ff;
-  --color-accent-100: #ebe9fe;
-  --color-accent-200: #d9d6fe;
-  --color-accent-300: #bdb4fd;
-  --color-accent-500: #6a4ce2;
-  --color-accent-600: #5a3fd0;
-  --color-accent-700: #4a33ad;
-  --color-accent-800: #3c2b8a;
+  --color-accent-50: #fbf3ff;
+  --color-accent-100: #f0e4fa;
+  --color-accent-200: #e6d2f4;
+  --color-accent-300: #c6a4e8;
+  --color-accent-500: #7758a3;
+  --color-accent-600: #714690;
+  --color-accent-700: #562c74;
+  --color-accent-800: #421959;
 
-  --color-series-confidence: #6a4ce2;
+  --color-series-confidence: #7758a3;
   --color-series-accuracy: #00a888;
 
   --color-good: #0a7d22;
